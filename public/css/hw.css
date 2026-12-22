@@ -472,6 +472,6 @@ body.player #joinView { position: relative; z-index: 2; }
 .mv-note { text-align: center; padding: 10px; font-weight: 800; color: #ffd23f; } .mv-note svg { width: 18px; height: 18px; vertical-align: -3px; }
 .final-card .film-name { color: #ffd23f; font-family: var(--title); font-size: 1.1rem; }
 .title-badge.rainbow { background: linear-gradient(90deg, #ff5fa2, #ffd23f, #7ee06a, #3fa9f5); color: #22103a; }
-body.player .hw-logo .l1 { font-size: clamp(24px, 7.4vw, 60px); white-space: nowrap; }
-body.player .hw-logo .l2 { font-size: clamp(13px, 3.6vw, 24px); }
+body.player .hw-logo .l1, .landing .hw-logo .l1 { font-size: clamp(24px, 7.4vw, 60px); white-space: nowrap; }
+body.player .hw-logo .l2, .landing .hw-logo .l2 { font-size: clamp(13px, 3.6vw, 24px); }
 .vote-view { padding-top: calc(max(8px, env(safe-area-inset-top)) + 96px); }
