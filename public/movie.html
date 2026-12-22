@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xem lại phim – Hollywood Học Đường</title>
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/hw.css">
+<style>
+  body { background: #000; overflow: hidden; height: 100vh; margin: 0; }
+  #screen { position: fixed; inset: 0; }
+  #screen canvas { position: absolute; inset: 0; }
+  .mv-bar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; z-index: 5; background: rgba(31,20,64,.88); padding: 8px 12px; border-radius: 16px; transition: opacity .5s; }
+  body.playing .mv-bar { opacity: 0; } body.playing .mv-bar:hover { opacity: 1; }
+  .mv-bar b { font-family: var(--title); color: #ffd23f; max-width: 40vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mv-start { position: fixed; inset: 0; display: grid; place-items: center; z-index: 4; background: radial-gradient(circle, rgba(58,36,102,.85), #000 70%); }
+  .mv-start .panel { text-align: center; max-width: 560px; }
+  .mv-start h1 { font-family: var(--title); color: #ffd23f; margin: 6px 0; }
+  .mv-votes { text-align: left; font-size: .9rem; margin: 10px 0; }
+  .mv-votes div { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<div class="mv-start" id="start"><div class="panel fancy"><small class="muted" id="cls"></small><h1 id="ttl">Đang tải phim…</h1><div class="mv-votes" id="vl"></div><button class="btn gold xl" id="bPlay" disabled>▶ Công chiếu</button><p class="muted small">Nhấn F để xem toàn màn hình · Esc để thoát</p></div></div>
+<div class="mv-bar"><b id="barT"></b><button class="btn sm gold" id="bAgain">Chiếu lại</button><button class="btn sm ghost" id="bFull">Toàn màn hình</button><a class="btn sm ghost" href="/giao-vien#lich-su">Về trang giáo viên</a></div>
+<script type="module">
+  import { api, toast, esc } from '/js/common.js';
+  import { MoviePlayer } from '/js/player.js';
+  import { ensureAudio } from '/js/audio.js';
+  import * as MV from '/js/shared/movie.mjs';
+  const id = new URLSearchParams(location.search).get('id');
+  let data = null, player = null;
+  const play = () => {
+    ensureAudio(); document.getElementById('start').classList.add('hidden'); document.body.classList.add('playing');
+    if (player) player.destroy();
+    player = new MoviePlayer(document.getElementById('screen'), { sound: true });
+    player.play(data.movie, performance.now() + 2500, () => { document.body.classList.remove('playing'); });
+  };
+  api(`/api/sessions/${id}/movie`).then(d => {
+    data = d; if (!d.movie) throw new Error('Buổi chơi này chưa có phim.');
+    const { buildMovie, SLOTS } = MV;
+    const f = buildMovie(d.movie);
+    document.getElementById('ttl').textContent = f.title; document.getElementById('barT').textContent = f.title;
+    document.getElementById('cls').textContent = `${d.session.title} · mã phòng ${d.session.code}`;
+    document.getElementById('vl').innerHTML = (d.votes || []).map(v => `<div>Vòng ${v.round} · ${esc(v.label)}: <b>${esc(v.winnerName)}</b> <span class="muted">(${v.counts[v.winner] || 0}/${v.total} phiếu)</span></div>`).join('');
+    const b = document.getElementById('bPlay'); b.disabled = false; b.onclick = play;
+  }).catch(e => { document.getElementById('ttl').textContent = e.message; toast(e.message, 'err'); });
+  document.getElementById('bAgain').onclick = () => data && play();
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); };
+  document.getElementById('bFull').onclick = full;
+  addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') full(); if (e.key === ' ' && data) { e.preventDefault(); play(); } });
+</script>
+</body>
+</html>
